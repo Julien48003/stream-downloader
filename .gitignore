@@ -1,0 +1,39 @@
+# Build directories
+build/
+build-*/
+out/
+cmake-build-*/
+
+# Release artifacts (generated locally by scripts/deploy.ps1)
+release/
+dist/
+
+# Runtime tools (large binaries fetched by scripts/fetch-tools.ps1)
+tools/yt-dlp.exe
+tools/ffmpeg.exe
+tools/ffprobe.exe
+tools/*.zip
+
+# Qt Creator / Visual Studio
+CMakeUserPresets.json
+.vs/
+*.user
+*.user.*
+*.suo
+
+# Compiler and test output
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.tlog
+*.log
+TestResults/
+Testing/
+
+# Temporary files
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini

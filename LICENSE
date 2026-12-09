@@ -1,0 +1,43 @@
+PROPRIETARY SOFTWARE LICENSE
+Copyright (c) 2026 Julien48003. All rights reserved.
+
+This software, including its source code, object code, user interface,
+documentation, artwork and all related files (the "Software"), is proprietary
+and confidential. It is not open source.
+
+STRICTLY PROHIBITED WITHOUT THE PRIOR WRITTEN PERMISSION OF THE COPYRIGHT
+HOLDER:
+
+1. Copying, reproducing or duplicating the Software, in whole or in part, by
+   any means and in any form.
+2. Distributing, publishing, sublicensing, selling, renting, lending,
+   transferring or otherwise making the Software available to any third party.
+3. Modifying, translating, adapting, merging or creating derivative works based
+   on the Software.
+4. Reverse engineering, decompiling or disassembling the Software, except to
+   the extent expressly permitted by applicable law.
+5. Removing or altering any copyright, trademark or proprietary notice.
+
+The Software is licensed, not sold. No ownership rights are transferred.
+
+THIRD-PARTY COMPONENTS
+
+The Software includes or uses third-party components under their own licenses,
+including Qt (LGPL v3), yt-dlp (Unlicense) and FFmpeg (GPL v3). Those
+components remain governed by their respective licenses, as described in
+THIRD_PARTY_NOTICES.md. This license does not restrict any rights granted to
+you by those third-party licenses.
+
+NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+This is a private, proprietary project. Access to the source repository does
+not grant any license or right to copy, use, distribute or create derivative
+works, except as required by the GitHub Terms of Service for repositories the
+copyright holder has chosen to host.
