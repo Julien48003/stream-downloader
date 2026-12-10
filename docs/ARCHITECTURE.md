@@ -2,7 +2,7 @@
 
 ## Overview
 
-YT Downloader is a native C++20 / Qt 6 Widgets application compiled into a
+Stream Downloader is a native C++20 / Qt 6 Widgets application compiled into a
 Windows executable. The interface never blocks during a transfer: network
 requests and external processes are asynchronous and driven by the Qt event
 loop.
@@ -37,7 +37,7 @@ main.cpp
 - `ToolResolver`: locates yt-dlp/ffmpeg in the application folder, its `tools`
   subfolder, then the PATH. No development path is required.
 - `MetadataFetcher`: asynchronous `yt-dlp -J`, JSON parsing and quality-format
-  choice construction (including 4K and 1440p labels).
+  choice construction (including live streams, 4K and 1440p labels).
 - `DownloadEngine`: abstract interface (start, pause, cancel, signals).
 - `YtDlpEngine`: yt-dlp process, progress marker parsing, partial files for
   resume and ffmpeg finalization.
@@ -67,11 +67,11 @@ with `deleteLater()` after a terminal signal.
 
 | File | Location | Content |
 |---|---|---|
-| `settings.ini` | `%APPDATA%\Julien48003\YT Downloader` | QSettings preferences |
+| `settings.ini` | `%APPDATA%\Julien48003\Stream Downloader` | QSettings preferences |
 | `history.json` | same | last 200 entries |
 | `session.json` | same | unfinished tasks, restored as paused |
-| `ytdownloader.log` | `%LOCALAPPDATA%\Julien48003\YT Downloader\logs` | log |
-| `partials/` | `%LOCALAPPDATA%\Julien48003\YT Downloader` | partial files |
+| `streamdownloader.log` | `%LOCALAPPDATA%\Julien48003\Stream Downloader\logs` | log |
+| `partials/` | `%LOCALAPPDATA%\Julien48003\Stream Downloader` | partial files |
 
 JSON writes use `QSaveFile` to avoid truncated files.
 
@@ -80,20 +80,24 @@ JSON writes use `QSaveFile` to avoid truncated files.
 ```
 Queued → Preparing → Downloading → Finalizing → Completed
                  │          │
-                 │          ├─ Paused → (resume)
+                 │          ├─ Paused → (resume, regular transfers)
                  │          ├─ Failed → (retry possible)
                  │          └─ Canceled
                  └─ Failed
 ```
 
-The concurrency limit is enforced by `DownloadManager::schedule()`. Closing the
-application stops engines without deleting partial files, then writes the
-session. On startup, tasks are restored as paused and can be resumed.
+Live tasks are marked as `Recording` while active. They cannot be paused;
+canceling an active recording requires confirmation and deletes the temporary
+capture. The concurrency limit is enforced by `DownloadManager::schedule()`.
+Closing the application stops engines without deleting partial files, then
+writes the session. On startup, tasks are restored as paused and can be resumed.
 
 ## Security and limits
 
 - No bypass of DRM, age restrictions or access controls. yt-dlp runs without
   cookies or credentials.
+- Public live Twitch and Kick streams are recorded from the moment the task
+  starts; past broadcast content is not captured.
 - Only HTTP/HTTPS URLs are accepted.
 - File names are sanitized for Windows (invalid characters, reserved names,
   length).

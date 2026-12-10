@@ -21,7 +21,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 
 $release = Join-Path $repoRoot $ReleaseDir
-if (-not (Test-Path (Join-Path $release "YTDownloader.exe"))) {
+if (-not (Test-Path (Join-Path $release "StreamDownloader.exe"))) {
     throw "The release folder is incomplete. Run scripts\deploy.ps1 first."
 }
 
@@ -53,17 +53,17 @@ $buildInstallerDir = Join-Path $repoRoot "build\installer"
 New-Item -ItemType Directory -Force -Path $buildInstallerDir | Out-Null
 
 Write-Host "Building the installer with $makensis..." -ForegroundColor Cyan
-& $makensis /V2 (Join-Path $repoRoot "installer\YTDownloader.nsi")
+& $makensis /V2 (Join-Path $repoRoot "installer\StreamDownloader.nsi")
 if ($LASTEXITCODE -ne 0) {
     throw "The installer build failed."
 }
 
-$output = Join-Path $buildInstallerDir "YTDownloader-1.0.0-Setup.exe"
+$output = Join-Path $buildInstallerDir "StreamDownloader-2.0.0-Setup.exe"
 if (-not (Test-Path $output)) {
     throw "The installer was not generated."
 }
 Copy-Item $output $installerDir -Force
-$installer = Get-Item (Join-Path $installerDir "YTDownloader-1.0.0-Setup.exe")
+$installer = Get-Item (Join-Path $installerDir "StreamDownloader-2.0.0-Setup.exe")
 Write-Host ""
 Write-Host "Installer ready: $($installer.FullName)" -ForegroundColor Green
 Write-Host ("Size: {0:N1} MB" -f ($installer.Length / 1MB))

@@ -60,7 +60,7 @@ QString logDirectory()
 {
     QString directory = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     if (directory.isEmpty())
-        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".yt-downloader"));
+        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".stream-downloader"));
     directory = QDir(directory).filePath(QStringLiteral("logs"));
     QDir().mkpath(directory);
     return directory;
@@ -68,7 +68,7 @@ QString logDirectory()
 
 QString defaultLogPath()
 {
-    return QDir(logDirectory()).filePath(QStringLiteral("ytdownloader.log"));
+    return QDir(logDirectory()).filePath(QStringLiteral("streamdownloader.log"));
 }
 
 bool install(const QString& logFilePath)

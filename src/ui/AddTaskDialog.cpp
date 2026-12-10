@@ -49,12 +49,13 @@ AddTaskDialog::AddTaskDialog(const SettingsData& settings, QWidget* parent)
     rootLayout->setSpacing(9);
 
     // URL -----------------------------------------------------------------
-    auto* urlGroup = new QGroupBox(tr("Video URL"), this);
+    auto* urlGroup = new QGroupBox(tr("Video or Stream URL"), this);
     auto* urlLayout = new QHBoxLayout(urlGroup);
     urlLayout->setContentsMargins(9, 9, 9, 9);
     urlLayout->setSpacing(6);
     m_urlEdit = new QLineEdit(urlGroup);
-    m_urlEdit->setPlaceholderText(QStringLiteral("https://…"));
+    m_urlEdit->setPlaceholderText(
+        QStringLiteral("https://www.youtube.com/...  |  https://www.twitch.tv/...  |  https://kick.com/..."));
     m_urlEdit->setClearButtonEnabled(true);
     m_analyzeButton = new QPushButton(tr("Analyze"), urlGroup);
     m_analyzeButton->setAutoDefault(false);
@@ -120,7 +121,7 @@ AddTaskDialog::AddTaskDialog(const SettingsData& settings, QWidget* parent)
     // Legal notice and status ---------------------------------------------
     auto* notice = new QLabel(
         tr("Download only content you own or are authorized to download. "
-           "YT Downloader does not bypass technical protection or access restrictions."),
+           "Stream Downloader does not bypass technical protection or access restrictions."),
         this);
     notice->setWordWrap(true);
     notice->setToolTip(tr("You are responsible for complying with the source site's "
@@ -255,17 +256,25 @@ void AddTaskDialog::handleMetadata(const MediaInfo& info)
 
     m_titleLabel->setText(info.title);
     QStringList details;
+    if (!info.platform.isEmpty())
+        details << tr("Platform: %1").arg(info.platform);
     if (!info.uploader.isEmpty())
-        details << tr("Source: %1").arg(info.uploader);
+        details << tr("Channel: %1").arg(info.uploader);
     if (info.durationSeconds > 0)
         details << tr("Duration: %1").arg(Formatting::duration(info.durationSeconds));
+    if (info.isLive)
+        details << tr("LIVE STREAM");
     details << tr("%1 format(s) available").arg(info.formats.size());
     m_metaLabel->setText(details.join(QStringLiteral("   ·   ")));
 
     populateFormats();
 
     m_statusLabel->setStyleSheet(QString());
-    m_statusLabel->setText(tr("Select a format, then click Download."));
+    m_statusLabel->setText(info.isLive
+        ? tr("Live stream detected. Select a format, then click Download. "
+             "Recording continues until the stream ends or you cancel the task; "
+             "pausing is unavailable.")
+        : tr("Select a format, then click Download."));
     m_formatsTable->setEnabled(true);
     updateDownloadButton();
     m_formatsTable->setFocus();
@@ -463,6 +472,7 @@ void AddTaskDialog::acceptDialog()
     request.quality = format.quality;
     request.expectedBytes = format.approxBytes;
     request.requiresFfmpeg = format.requiresFfmpeg;
+    request.isLive = m_info.isLive;
 
     if (m_directFallback) {
         request.kind = TaskKind::DirectHttp;

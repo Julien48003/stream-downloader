@@ -10,7 +10,7 @@ namespace ytd {
 HelpDialog::HelpDialog(QWidget* parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("YT Downloader Help"));
+    setWindowTitle(tr("Stream Downloader Help"));
     resize(700, 560);
 
     auto* layout = new QVBoxLayout(this);
@@ -20,25 +20,34 @@ HelpDialog::HelpDialog(QWidget* parent)
     auto* browser = new QTextBrowser(this);
     browser->setOpenExternalLinks(true);
     browser->setHtml(tr(
-        "<h2>YT Downloader</h2>"
-        "<p>YT Downloader manages downloads for content you own or are "
-        "authorized to download. The software does not bypass technical "
-        "protection, DRM or access restrictions.</p>"
+        "<h2>Stream Downloader</h2>"
+        "<p>Stream Downloader manages downloads for video and live streams you "
+        "own or are authorized to download. Supported sources include YouTube, "
+        "Twitch, Kick and other sites handled by yt-dlp. The software does not "
+        "bypass technical protection, DRM or access restrictions.</p>"
 
         "<h3>Add a download</h3>"
         "<ol>"
         "<li>Click <b>Add Task</b> (Ctrl+N) or use the toolbar button.</li>"
-        "<li>Paste the video address, then click <b>Analyze</b>.</li>"
+        "<li>Paste a video, VOD, clip or live channel address, then click "
+        "<b>Analyze</b>.</li>"
         "<li>Choose a format and quality. Check the destination folder.</li>"
         "<li>Click <b>Download</b>. The task starts automatically, up to the "
         "maximum number of simultaneous downloads set in Settings.</li>"
         "</ol>"
 
+        "<h3>Live streams</h3>"
+        "<p>Live Twitch and Kick channels can be recorded. Recording starts when "
+        "the task starts and continues until the stream ends or you cancel the "
+        "task. Pausing is unavailable for live recordings. A fully saved live file "
+        "is produced when the stream ends. Canceling or removing an active live "
+        "task asks for confirmation and deletes its temporary recording.</p>"
+
         "<h3>Manage tasks</h3>"
         "<ul>"
         "<li><b>Start / Resume</b>: restart a paused, failed or canceled task.</li>"
-        "<li><b>Pause</b>: stop the transfer cleanly. It can be resumed when "
-        "the source supports it.</li>"
+        "<li><b>Pause</b>: stop a regular transfer cleanly. It can be resumed "
+        "when the source supports it.</li>"
         "<li><b>Cancel</b>: stop the transfer and delete its temporary files.</li>"
         "<li><b>Open Folder</b>: reveal the file in Windows Explorer.</li>"
         "<li><b>Open File</b>: open a completed file that still exists.</li>"
@@ -65,8 +74,8 @@ HelpDialog::HelpDialog(QWidget* parent)
         "<h3>Terms of use</h3>"
         "<p>You must respect copyright and the source site's terms of use. Use "
         "this software only for content you own or are explicitly authorized to "
-        "download. YT Downloader is proprietary software; copying and "
-        "redistribution are prohibited.</p>"
+        "download. Playlists are not supported. Stream Downloader is proprietary "
+        "software; copying and redistribution are prohibited.</p>"
     ));
 
     layout->addWidget(browser, 1);

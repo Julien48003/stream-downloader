@@ -24,7 +24,7 @@ Set-Location $repoRoot
 $source = Join-Path $repoRoot "$BuildDir\bin\$Configuration"
 $destination = Join-Path $repoRoot $ReleaseDir
 
-if (-not (Test-Path (Join-Path $source "YTDownloader.exe"))) {
+if (-not (Test-Path (Join-Path $source "StreamDownloader.exe"))) {
     throw "Build the application first: scripts\build.ps1"
 }
 foreach ($required in @("Qt6Core.dll", "Qt6Widgets.dll", "platforms\qwindows.dll")) {
@@ -47,6 +47,7 @@ Write-Host "Copying the portable application..." -ForegroundColor Cyan
 Get-ChildItem $source | Where-Object {
     $_.Name -notlike "test_*.exe" -and
     $_.Name -ne "preview_ui.exe" -and
+    $_.Name -ne "YTDownloader.exe" -and
     $_.Name -ne "Qt6Test.dll" -and
     $_.Name -ne "Qt6Testd.dll"
 } | ForEach-Object {
@@ -82,12 +83,12 @@ foreach ($runtime in @("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll")
 # Convenience launcher for the portable version.
 $launcher = @"
 @echo off
-start "" "%~dp0YTDownloader.exe"
+start "" "%~dp0StreamDownloader.exe"
 "@
-Set-Content -Path (Join-Path $destination "Launch YT Downloader.cmd") -Value $launcher -Encoding ASCII
+Set-Content -Path (Join-Path $destination "Launch Stream Downloader.cmd") -Value $launcher -Encoding ASCII
 
 $size = (Get-ChildItem $destination -Recurse -File | Measure-Object Length -Sum).Sum
 Write-Host ""
 Write-Host "Portable folder ready: $destination" -ForegroundColor Green
 Write-Host ("Size: {0:N1} MB" -f ($size / 1MB))
-Write-Host "Executable: $(Join-Path $destination 'YTDownloader.exe')"
+Write-Host "Executable: $(Join-Path $destination 'StreamDownloader.exe')"

@@ -150,7 +150,7 @@ QVariant DownloadTableModel::data(const QModelIndex& index, int role) const
             return Formatting::speed(task->speedBytesPerSecond);
         return QStringLiteral("—");
     case StateColumn:
-        return taskStateText(task->state);
+        return task->displayStateText();
     default:
         return {};
     }

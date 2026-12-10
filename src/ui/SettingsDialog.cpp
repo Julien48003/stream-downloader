@@ -98,7 +98,7 @@ SettingsDialog::SettingsDialog(const SettingsData& current, QWidget* parent)
     languageLayout->setContentsMargins(9, 9, 9, 9);
     auto* languageValue = new QLabel(tr("English (United States)"), languageGroup);
     auto* languageHint = new QLabel(
-        tr("The YT Downloader interface is available in English."), languageGroup);
+        tr("The Stream Downloader interface is available in English."), languageGroup);
     QPalette languagePalette = languageHint->palette();
     languagePalette.setColor(QPalette::WindowText, QColor(0x6a, 0x6a, 0x6a));
     languageHint->setPalette(languagePalette);

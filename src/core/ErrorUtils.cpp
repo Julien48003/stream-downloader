@@ -45,7 +45,7 @@ QString friendlyYtDlpError(const QString& rawError)
         || contains("confirm you're not a bot")) {
         return QStringLiteral(
             "The platform requires identity verification. "
-            "YT Downloader does not bypass these restrictions.");
+            "Stream Downloader does not bypass these restrictions.");
     }
     if (contains("age-restricted") || contains("age restricted")
         || contains("inappropriate for some users")) {
@@ -53,9 +53,15 @@ QString friendlyYtDlpError(const QString& rawError)
             "This video has an age restriction. "
             "Sign in on the source website if you are authorized to do so.");
     }
+    if (contains("not currently live") || contains("channel is offline")
+        || contains("this channel is offline")) {
+        return QStringLiteral(
+            "This channel is offline. Start a live recording while the channel is live, "
+            "or use a VOD/clip address.");
+    }
     if (contains("video unavailable") || contains("this video is unavailable")) {
         return QStringLiteral(
-            "The video is unavailable. It may have been removed or may not be "
+            "The content is unavailable. It may have been removed or may not be "
             "accessible from your country.");
     }
     if (contains("members-only") || contains("members only") || contains("join this channel")) {
@@ -107,7 +113,7 @@ QString friendlyYtDlpError(const QString& rawError)
     }
     if (contains("drm") || contains("protected")) {
         return QStringLiteral(
-            "The content is protected. YT Downloader does not bypass DRM protection.");
+            "The content is protected. Stream Downloader does not bypass DRM protection.");
     }
     if (contains("playlist")) {
         return QStringLiteral(

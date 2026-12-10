@@ -54,7 +54,7 @@ QString HistoryStore::defaultFilePath()
 {
     QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (directory.isEmpty())
-        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".yt-downloader"));
+        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".stream-downloader"));
     QDir().mkpath(directory);
     return QDir(directory).filePath(QStringLiteral("history.json"));
 }

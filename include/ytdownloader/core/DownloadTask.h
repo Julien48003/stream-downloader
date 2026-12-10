@@ -37,6 +37,7 @@ public:
     bool audioOnly = false;
     bool convertAudio = false;
     bool requiresFfmpeg = false;
+    bool isLive = false;
     QString audioFormat;
 
     QDateTime createdAt;
@@ -54,6 +55,7 @@ public:
     QString displayFormat() const;
     QString displaySize() const;
     QString displayProgress() const;
+    QString displayStateText() const;
 
     QJsonObject toJson() const;
     static std::unique_ptr<DownloadTask> fromJson(const QJsonObject& object);

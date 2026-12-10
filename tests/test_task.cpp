@@ -55,6 +55,11 @@ void TestTask::lifecycle()
     QVERIFY(task->canCancel());
     QVERIFY(!task->canStart());
 
+    task->isLive = true;
+    QVERIFY(!task->canPause());
+    QCOMPARE(task->displayStateText(), QStringLiteral("Recording"));
+    task->isLive = false;
+
     task->totalBytes = 200;
     task->downloadedBytes = 50;
     QCOMPARE(task->progressPercent(), 25);
@@ -86,6 +91,7 @@ void TestTask::jsonRoundTrip()
     task->state = TaskState::Paused;
     task->downloadedBytes = 456;
     task->speedBytesPerSecond = 1200.0;
+    task->isLive = true;
     task->errorMessage = QStringLiteral("Test error");
     task->completedAt = QDateTime(QDate(2026, 5, 4), QTime(12, 0));
 
@@ -99,6 +105,7 @@ void TestTask::jsonRoundTrip()
     QCOMPARE(loaded->state, TaskState::Paused);
     QCOMPARE(loaded->downloadedBytes, 456);
     QCOMPARE(loaded->totalBytes, 123456);
+    QVERIFY(loaded->isLive);
     QCOMPARE(loaded->targetDirectory, request.targetDirectory);
     QCOMPARE(loaded->directFileName, request.directFileName);
     QVERIFY(loaded->requiresFfmpeg);

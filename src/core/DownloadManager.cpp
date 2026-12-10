@@ -205,6 +205,11 @@ void DownloadManager::pauseTask(const QUuid& id)
     if (!target)
         return;
 
+    if (target->isLive) {
+        emit message(QStringLiteral("Live recordings cannot be paused."));
+        return;
+    }
+
     if (DownloadEngine* engine = m_engines.value(id)) {
         if (target->state == TaskState::Preparing || target->state == TaskState::Downloading) {
             engine->pause();
@@ -223,6 +228,8 @@ void DownloadManager::pauseTask(const QUuid& id)
 void DownloadManager::pauseAll()
 {
     for (auto& task : m_tasks) {
+        if (task->isLive)
+            continue;
         if (task->state == TaskState::Queued) {
             task->state = TaskState::Paused;
             emit taskUpdated(task->id);
@@ -526,7 +533,7 @@ void DownloadManager::appendHistory(DownloadTask* task)
     entry.filePath = task->filePath;
     entry.format = task->extension;
     entry.quality = task->quality;
-    entry.stateText = taskStateText(task->state);
+    entry.stateText = task->displayStateText();
     entry.totalBytes = task->totalBytes;
     entry.success = task->state == TaskState::Completed;
     entry.completedAt = task->completedAt.isValid()

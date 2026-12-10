@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Checks for the executable, Qt DLLs, plugins, yt-dlp and ffmpeg, then runs
-    YTDownloader.exe --smoke-test with a PATH limited to Windows to confirm that
+    StreamDownloader.exe --smoke-test with a PATH limited to Windows to confirm that
     the application does not depend on the development environment.
 
 .EXAMPLE
@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $release = Join-Path $repoRoot $ReleaseDir
-$exe = Join-Path $release "YTDownloader.exe"
+$exe = Join-Path $release "StreamDownloader.exe"
 
 if (-not (Test-Path $exe)) {
     throw "Executable not found: $exe"
@@ -63,7 +63,7 @@ try {
     if ($oldQmlPath) { $env:QML2_IMPORT_PATH = $oldQmlPath }
 }
 
-$log = Join-Path $env:LOCALAPPDATA "Julien48003\YT Downloader\logs\ytdownloader.log"
+$log = Join-Path $env:LOCALAPPDATA "Julien48003\Stream Downloader\logs\streamdownloader.log"
 Write-Host ""
 Write-Host "Release verified: standalone startup succeeded." -ForegroundColor Green
 Write-Host "Executable: $exe"

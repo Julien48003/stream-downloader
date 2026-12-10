@@ -1,5 +1,5 @@
 ﻿; ---------------------------------------------------------------------------
-;  YT Downloader - Windows installer (NSIS 3, Unicode)
+;  Stream Downloader - Windows installer (NSIS 3, Unicode)
 ;  Per-user installation; no administrator privileges required.
 ; ---------------------------------------------------------------------------
 
@@ -10,29 +10,29 @@ RequestExecutionLevel user
 !include "FileFunc.nsh"
 
 !define PROJECT_ROOT "${__FILEDIR__}\.."
-!define APP_NAME "YT Downloader"
-!define APP_VERSION "1.0.0"
+!define APP_NAME "Stream Downloader"
+!define APP_VERSION "2.0.0"
 !define APP_PUBLISHER "Julien48003"
-!define APP_EXE "YTDownloader.exe"
-!define APP_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\YTDownloader"
-!define APP_UNINSTALL_KEY "Software\Julien48003\YT Downloader"
+!define APP_EXE "StreamDownloader.exe"
+!define APP_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamDownloader"
+!define APP_UNINSTALL_KEY "Software\Julien48003\Stream Downloader"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "${PROJECT_ROOT}\build\installer\YTDownloader-${APP_VERSION}-Setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\YT Downloader"
+OutFile "${PROJECT_ROOT}\build\installer\StreamDownloader-${APP_VERSION}-Setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\Stream Downloader"
 InstallDirRegKey HKCU "${APP_UNINSTALL_KEY}" "InstallDir"
 BrandingText "${APP_NAME} ${APP_VERSION}"
 ShowInstDetails show
 ShowUninstDetails show
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "${APP_NAME}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey /LANG=1033 "FileDescription" "${APP_NAME} installer"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.0.0.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "2.0.0.0"
 VIAddVersionKey /LANG=1033 "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (c) 2026 Julien48003"
-VIAddVersionKey /LANG=1033 "OriginalFilename" "YTDownloader-${APP_VERSION}-Setup.exe"
+VIAddVersionKey /LANG=1033 "OriginalFilename" "StreamDownloader-${APP_VERSION}-Setup.exe"
 
 Icon "${PROJECT_ROOT}\resources\app.ico"
 UninstallIcon "${PROJECT_ROOT}\resources\app.ico"
@@ -57,7 +57,7 @@ UninstallIcon "${PROJECT_ROOT}\resources\app.ico"
 
 !insertmacro MUI_LANGUAGE "English"
 
-LangString DESC_Application ${LANG_ENGLISH} "The YT Downloader application, its runtime components (yt-dlp, ffmpeg) and documentation."
+LangString DESC_Application ${LANG_ENGLISH} "The Stream Downloader application, its runtime components (yt-dlp, ffmpeg) and documentation."
 LangString DESC_Desktop ${LANG_ENGLISH} "Create a desktop shortcut."
 
 Section "Application (required)" SEC_APPLICATION
@@ -110,15 +110,15 @@ Section "-Uninstall"
 
     IfSilent keep_user_data
     MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 \
-        "Do you also want to remove the YT Downloader settings, history and logs?$\r$\n$\r$\nDownloaded files will never be deleted." \
+        "Do you also want to remove the Stream Downloader settings, history and logs?$\r$\n$\r$\nDownloaded files will never be deleted." \
         IDYES remove_user_data
 
     keep_user_data:
         Goto remove_program
 
     remove_user_data:
-        RMDir /r "$APPDATA\Julien48003\YT Downloader"
-        RMDir /r "$LOCALAPPDATA\Julien48003\YT Downloader"
+        RMDir /r "$APPDATA\Julien48003\Stream Downloader"
+        RMDir /r "$LOCALAPPDATA\Julien48003\Stream Downloader"
         RMDir "$APPDATA\Julien48003"
         RMDir "$LOCALAPPDATA\Julien48003"
 

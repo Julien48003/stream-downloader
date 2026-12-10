@@ -23,7 +23,7 @@ enum class TaskKind {
     DirectHttp
 };
 
-/// French label shown in the user interface.
+/// English label shown in the user interface.
 QString taskStateText(TaskState state);
 
 /// Stable identifier used in the session and history files.
@@ -53,6 +53,7 @@ struct MediaInfo {
     QString url;
     QString title;
     QString uploader;
+    QString platform;
     QString thumbnailUrl;
     double durationSeconds = 0.0;
     bool isPlaylist = false;
@@ -75,6 +76,7 @@ struct DownloadRequest {
     bool audioOnly = false;
     bool convertAudio = false;
     bool requiresFfmpeg = false;
+    bool isLive = false;
     qint64 expectedBytes = -1;
 };
 

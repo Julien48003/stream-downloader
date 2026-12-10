@@ -18,7 +18,7 @@ QString fallbackDownloadDirectory()
         base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
     if (base.isEmpty())
         base = QDir::tempPath();
-    return QDir(base).filePath(QStringLiteral("YT Downloader"));
+    return QDir(base).filePath(QStringLiteral("Stream Downloader"));
 }
 
 QString validatedDownloadDirectory(const QString& configured)
@@ -32,7 +32,7 @@ QString validatedDownloadDirectory(const QString& configured)
     if (UrlValidator::ensureWritableDirectory(fallback))
         return QDir::cleanPath(fallback);
 
-    const QString temp = QDir(QDir::tempPath()).filePath(QStringLiteral("YT Downloader"));
+    const QString temp = QDir(QDir::tempPath()).filePath(QStringLiteral("Stream Downloader"));
     UrlValidator::ensureWritableDirectory(temp);
     return QDir::cleanPath(temp);
 }
@@ -57,7 +57,7 @@ QString Settings::defaultFilePath()
     // user's roaming profile.
     QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (directory.isEmpty())
-        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".yt-downloader"));
+        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".stream-downloader"));
     QDir().mkpath(directory);
     return QDir(directory).filePath(QStringLiteral("settings.ini"));
 }

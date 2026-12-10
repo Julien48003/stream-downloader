@@ -95,6 +95,18 @@ int scoreAudio(const RawFormat& format)
     return score;
 }
 
+QString displayPlatform(const QString& extractor)
+{
+    const QString lower = extractor.toLower();
+    if (lower.startsWith(QLatin1String("twitch")))
+        return QStringLiteral("Twitch");
+    if (lower.startsWith(QLatin1String("kick")))
+        return QStringLiteral("Kick");
+    if (lower.startsWith(QLatin1String("youtube")) || lower == QLatin1String("youtube"))
+        return QStringLiteral("YouTube");
+    return extractor;
+}
+
 } // namespace
 
 bool MediaInfoParser::parse(const QByteArray& json, MediaInfo* info, QString* errorMessage)
@@ -123,21 +135,16 @@ bool MediaInfoParser::parse(const QByteArray& json, MediaInfo* info, QString* er
         return false;
     }
 
-    if (root.value(QStringLiteral("is_live")).toBool(false)) {
-        if (errorMessage)
-            *errorMessage = QStringLiteral(
-                "Live streams are not supported.");
-        return false;
-    }
-
     MediaInfo result;
     result.url = root.value(QStringLiteral("webpage_url")).toString();
     result.title = root.value(QStringLiteral("title")).toString().trimmed();
     result.uploader = root.value(QStringLiteral("uploader")).toString();
     if (result.uploader.isEmpty())
         result.uploader = root.value(QStringLiteral("channel")).toString();
+    result.platform = displayPlatform(root.value(QStringLiteral("extractor_key")).toString());
     result.thumbnailUrl = root.value(QStringLiteral("thumbnail")).toString();
     result.durationSeconds = root.value(QStringLiteral("duration")).toDouble(0.0);
+    result.isLive = root.value(QStringLiteral("is_live")).toBool(false);
 
     if (result.title.isEmpty()) {
         if (errorMessage)
@@ -146,7 +153,7 @@ bool MediaInfoParser::parse(const QByteArray& json, MediaInfo* info, QString* er
     }
 
     const QJsonArray formats = root.value(QStringLiteral("formats")).toArray();
-    if (formats.isEmpty()) {
+    if (formats.isEmpty() && !result.isLive) {
         if (errorMessage)
             *errorMessage = QStringLiteral("No downloadable format was found.");
         return false;
@@ -169,7 +176,7 @@ bool MediaInfoParser::parse(const QByteArray& json, MediaInfo* info, QString* er
         }
     }
 
-    if (!foundUsable) {
+    if (!foundUsable && !result.isLive) {
         if (errorMessage)
             *errorMessage = QStringLiteral("No downloadable media was found at this address.");
         return false;
@@ -225,9 +232,6 @@ QList<MediaFormat> MediaInfoParser::buildFormatChoices(const MediaInfo& info,
             audios.append(format);
     }
 
-    if (videos.isEmpty() && audios.isEmpty())
-        return choices;
-
     std::sort(videos.begin(), videos.end(), [](const RawFormat& lhs, const RawFormat& rhs) {
         if (lhs.height != rhs.height)
             return lhs.height > rhs.height;
@@ -239,16 +243,20 @@ QList<MediaFormat> MediaInfoParser::buildFormatChoices(const MediaInfo& info,
 
     const RawFormat* bestAudio = audios.isEmpty() ? nullptr : &audios.first();
 
-    // Best available quality, assembled by yt-dlp/ffmpeg when needed.
+    // Live streams and other sources can expose a single generic format.
     {
         MediaFormat best;
-        best.extension = QStringLiteral("Auto");
-        best.quality = QStringLiteral("Best available");
-        best.selector = QStringLiteral(
-            "bestvideo*[ext=mp4]+bestaudio[ext=m4a]/bestvideo*+bestaudio/best");
-        best.requiresFfmpeg = true;
-        best.note = QStringLiteral(
-            "Automatically selects the best available video and audio streams.");
+        best.extension = info.isLive ? QStringLiteral("LIVE") : QStringLiteral("Auto");
+        best.quality = info.isLive ? QStringLiteral("Live stream (best available)")
+                                   : QStringLiteral("Best available");
+        best.selector = info.isLive
+            ? QStringLiteral("best/bestvideo*+bestaudio/best")
+            : QStringLiteral("bestvideo*[ext=mp4]+bestaudio[ext=m4a]/bestvideo*+bestaudio/best");
+        best.requiresFfmpeg = !info.isLive;
+        best.note = info.isLive
+            ? QStringLiteral("Records the live stream until it ends or the task is canceled. "
+                             "Pausing is unavailable.")
+            : QStringLiteral("Automatically selects the best available video and audio streams.");
         choices.append(best);
     }
 
@@ -270,12 +278,16 @@ QList<MediaFormat> MediaInfoParser::buildFormatChoices(const MediaInfo& info,
         const bool progressive = video.hasAudio;
         if (progressive) {
             choice.selector = video.id;
-            choice.note = QStringLiteral("Video file with audio; no merging required.");
+            choice.note = info.isLive
+                ? QStringLiteral("Live stream quality; recording continues until the stream ends.")
+                : QStringLiteral("Video file with audio; no merging required.");
         } else if (bestAudio) {
             choice.selector = QStringLiteral("%1+%2/%1+bestaudio/best")
                                   .arg(video.id, bestAudio->id);
             choice.requiresFfmpeg = true;
-            choice.note = QStringLiteral("Video and audio are merged with ffmpeg.");
+            choice.note = info.isLive
+                ? QStringLiteral("Live stream quality; video and audio are merged with ffmpeg.")
+                : QStringLiteral("Video and audio are merged with ffmpeg.");
             if (video.bytes > 0 && bestAudio->bytes > 0)
                 choice.approxBytes = video.bytes + bestAudio->bytes;
             else if (video.bytes <= 0 && bestAudio->bytes > 0)
@@ -288,10 +300,8 @@ QList<MediaFormat> MediaInfoParser::buildFormatChoices(const MediaInfo& info,
         choices.append(choice);
     }
 
-    // Prefer a progressive format when the user does not need ffmpeg. If the
-    // preferred stream for a height is fragmented, the generic selectors above
-    // still give yt-dlp enough freedom to fall back.
-    if (bestAudio) {
+    // Audio extraction is offered for finished videos, not for live recordings.
+    if (bestAudio && !info.isLive) {
         MediaFormat audio;
         audio.extension = QStringLiteral("M4A");
         audio.quality = QStringLiteral("Best audio quality");
@@ -318,7 +328,6 @@ QList<MediaFormat> MediaInfoParser::buildFormatChoices(const MediaInfo& info,
         choices.append(mp3);
     }
 
-    Q_UNUSED(info);
     return choices;
 }
 

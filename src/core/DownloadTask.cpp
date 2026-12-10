@@ -22,6 +22,8 @@ bool DownloadTask::canStart() const
 
 bool DownloadTask::canPause() const
 {
+    if (isLive)
+        return false;
     return state == TaskState::Downloading
         || state == TaskState::Preparing;
 }
@@ -72,6 +74,13 @@ QString DownloadTask::displayProgress() const
     return Formatting::percent(downloadedBytes, totalBytes);
 }
 
+QString DownloadTask::displayStateText() const
+{
+    if (isLive && (state == TaskState::Downloading || state == TaskState::Preparing))
+        return QStringLiteral("Recording");
+    return taskStateText(state);
+}
+
 QJsonObject DownloadTask::toJson() const
 {
     QJsonObject object;
@@ -94,6 +103,7 @@ QJsonObject DownloadTask::toJson() const
     object.insert(QStringLiteral("audioOnly"), audioOnly);
     object.insert(QStringLiteral("convertAudio"), convertAudio);
     object.insert(QStringLiteral("requiresFfmpeg"), requiresFfmpeg);
+    object.insert(QStringLiteral("isLive"), isLive);
     object.insert(QStringLiteral("audioFormat"), audioFormat);
     object.insert(QStringLiteral("createdAt"), createdAt.toString(Qt::ISODate));
     object.insert(QStringLiteral("completedAt"), completedAt.toString(Qt::ISODate));
@@ -129,6 +139,7 @@ std::unique_ptr<DownloadTask> DownloadTask::fromJson(const QJsonObject& object)
     task->audioOnly = object.value(QStringLiteral("audioOnly")).toBool();
     task->convertAudio = object.value(QStringLiteral("convertAudio")).toBool();
     task->requiresFfmpeg = object.value(QStringLiteral("requiresFfmpeg")).toBool();
+    task->isLive = object.value(QStringLiteral("isLive")).toBool();
     task->audioFormat = object.value(QStringLiteral("audioFormat")).toString();
     task->createdAt = QDateTime::fromString(
         object.value(QStringLiteral("createdAt")).toString(), Qt::ISODate);
@@ -157,6 +168,7 @@ DownloadRequest DownloadTask::toRequest() const
     request.audioOnly = audioOnly;
     request.convertAudio = convertAudio;
     request.requiresFfmpeg = requiresFfmpeg;
+    request.isLive = isLive;
     request.expectedBytes = totalBytes;
     return request;
 }
@@ -176,6 +188,7 @@ std::unique_ptr<DownloadTask> DownloadTask::fromRequest(const DownloadRequest& r
     task->audioOnly = request.audioOnly;
     task->convertAudio = request.convertAudio;
     task->requiresFfmpeg = request.requiresFfmpeg;
+    task->isLive = request.isLive;
     task->audioFormat = request.audioFormat;
     task->totalBytes = request.expectedBytes;
     return task;

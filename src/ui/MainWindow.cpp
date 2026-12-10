@@ -53,13 +53,13 @@
 namespace ytd {
 namespace {
 
-const QString kWindowTitle = QStringLiteral("YT Downloader");
+const QString kWindowTitle = QStringLiteral("Stream Downloader");
 
 QString sessionPath()
 {
     QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (directory.isEmpty())
-        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".yt-downloader"));
+        directory = QDir(QDir::homePath()).filePath(QStringLiteral(".stream-downloader"));
     QDir().mkpath(directory);
     return QDir(directory).filePath(QStringLiteral("session.json"));
 }
@@ -142,7 +142,7 @@ void MainWindow::createActions()
     m_addAction = new QAction(IconFactory::icon(IconFactory::Icon::Add),
                               tr("Add Task…"), this);
     m_addAction->setShortcut(QKeySequence::New);
-    m_addAction->setStatusTip(tr("Add a video to download"));
+    m_addAction->setStatusTip(tr("Add a video or live stream to download"));
     connect(m_addAction, &QAction::triggered, this, [this] { addTask(); });
 
     m_settingsAction = new QAction(IconFactory::icon(IconFactory::Icon::Settings),
@@ -257,11 +257,11 @@ void MainWindow::createActions()
     connect(m_openLogsAction, &QAction::triggered, this,
             &MainWindow::openLogDirectory);
 
-    m_helpAction = new QAction(tr("YT Downloader Help"), this);
+    m_helpAction = new QAction(tr("Stream Downloader Help"), this);
     m_helpAction->setShortcut(QKeySequence::HelpContents);
     connect(m_helpAction, &QAction::triggered, this, &MainWindow::showHelp);
 
-    m_aboutAction = new QAction(tr("About YT Downloader…"), this);
+    m_aboutAction = new QAction(tr("About Stream Downloader…"), this);
     connect(m_aboutAction, &QAction::triggered, this, &MainWindow::showAbout);
 }
 
@@ -588,15 +588,17 @@ void MainWindow::showHelp()
 void MainWindow::showAbout()
 {
     QMessageBox box(this);
-    box.setWindowTitle(tr("About YT Downloader"));
+    box.setWindowTitle(tr("About Stream Downloader"));
     box.setIcon(QMessageBox::Information);
     box.setTextFormat(Qt::RichText);
     box.setText(tr(
-        "<h3>YT Downloader %1</h3>"
-        "<p>Windows download manager for content you own or are authorized "
-        "to download.</p>"
+        "<h3>Stream Downloader %1</h3>"
+        "<p>Windows download manager for video and live streams you own or are "
+        "authorized to download.</p>"
+        "<p>Supported sources include YouTube, Twitch, Kick and other sites "
+        "handled by yt-dlp.</p>"
         "<p>Built in C++ with Qt %2 and compiled with MSVC.</p>"
-        "<p><b>YT Downloader does not bypass DRM protection or access "
+        "<p><b>Stream Downloader does not bypass DRM protection or access "
         "restrictions.</b></p>"
         "<p>Download engine: yt-dlp (Unlicense).<br>"
         "Merging and conversion: ffmpeg (GPL).<br>"
@@ -646,7 +648,7 @@ void MainWindow::checkComponents()
         box.setInformativeText(tr(
             "Missing components can be installed by running "
             "scripts\\fetch-tools.ps1 from the application folder, "
-            "or by reinstalling YT Downloader.\n\n"
+            "or by reinstalling Stream Downloader.\n\n"
             "ffmpeg is required to merge video and audio and to "
             "convert audio tracks."));
     }
@@ -705,6 +707,26 @@ void MainWindow::pauseSelected()
 void MainWindow::cancelSelected()
 {
     const QList<QUuid> ids = selectedIds();
+    if (ids.isEmpty())
+        return;
+
+    bool hasActiveLive = false;
+    for (const QUuid& id : ids) {
+        if (DownloadTask* task = m_manager->task(id)) {
+            if (task->isLive && task->isActive())
+                hasActiveLive = true;
+        }
+    }
+    if (hasActiveLive) {
+        const auto answer = QMessageBox::question(
+            this, tr("Stop Live Recording"),
+            tr("Stopping a live recording deletes the captured temporary data. "
+               "Continue?"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer != QMessageBox::Yes)
+            return;
+    }
+
     for (const QUuid& id : ids)
         m_manager->cancelTask(id);
     if (!ids.isEmpty())
@@ -950,7 +972,10 @@ void MainWindow::handleTaskCompleted(const QUuid& id, const QString& filePath)
     DownloadTask* task = m_manager->task(id);
     const QString name = task ? task->displayName()
                               : QFileInfo(filePath).fileName();
-    showStatusMessage(tr("Download completed: %1").arg(name), 8000);
+    showStatusMessage((task && task->isLive)
+                          ? tr("Live recording completed: %1").arg(name)
+                          : tr("Download completed: %1").arg(name),
+                      8000);
     updateStatistics();
     updateActions();
     if (m_settings.openFolderAfterDownload)
@@ -986,7 +1011,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
 {
     if (m_manager->activeCount() > 0) {
         QMessageBox box(this);
-        box.setWindowTitle(tr("Quit YT Downloader"));
+        box.setWindowTitle(tr("Quit Stream Downloader"));
         box.setIcon(QMessageBox::Question);
         box.setText(tr("Downloads are in progress."));
         box.setInformativeText(
@@ -1009,7 +1034,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
         Logging::warning(QStringLiteral("The session could not be saved."));
 
     m_settingsStore.save(m_settings);
-    Logging::info(QStringLiteral("Closing YT Downloader."));
+    Logging::info(QStringLiteral("Closing Stream Downloader."));
     event->accept();
 }
 

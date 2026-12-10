@@ -11,6 +11,7 @@ const char* kSampleJson = R"JSON({
     "id": "abc123",
     "title": "Demonstration video",
     "uploader": "Test channel",
+    "extractor_key": "Youtube",
     "duration": 600,
     "is_live": false,
     "formats": [
@@ -112,8 +113,8 @@ class TestMetadata : public QObject {
     Q_OBJECT
 private slots:
     void parseAndBuildChoices();
+    void acceptLiveStream();
     void rejectPlaylist();
-    void rejectLive();
     void rejectInvalidJson();
     void friendlyErrors();
 };
@@ -126,6 +127,7 @@ void TestMetadata::parseAndBuildChoices()
              qPrintable(error));
     QCOMPARE(info.title, QStringLiteral("Demonstration video"));
     QCOMPARE(info.uploader, QStringLiteral("Test channel"));
+    QCOMPARE(info.platform, QStringLiteral("YouTube"));
     QCOMPARE(info.durationSeconds, 600.0);
     QVERIFY(!info.isPlaylist);
     QVERIFY(!info.isLive);
@@ -187,16 +189,34 @@ void TestMetadata::rejectPlaylist()
     QVERIFY(error.contains(QStringLiteral("Playlist"), Qt::CaseInsensitive));
 }
 
-void TestMetadata::rejectLive()
+void TestMetadata::acceptLiveStream()
 {
+    const QByteArray liveJson = QByteArrayLiteral(
+        "{\"title\":\"Live channel\",\"extractor_key\":\"TwitchStream\","
+        "\"is_live\":true,\"formats\":["
+        "{\"format_id\":\"1080p60\",\"ext\":\"mp4\",\"height\":1080,\"fps\":60,"
+        "\"vcodec\":\"avc1\",\"acodec\":\"mp4a\",\"protocol\":\"m3u8_native\"},"
+        "{\"format_id\":\"audio_only\",\"ext\":\"mp4\",\"vcodec\":\"none\","
+        "\"acodec\":\"mp4a\",\"abr\":160,\"protocol\":\"m3u8_native\"}]}");
+
     MediaInfo info;
     QString error;
-    QVERIFY(!MediaInfoParser::parse(
-        QByteArrayLiteral("{\"title\":\"Direct\",\"is_live\":true,"
-                          "\"formats\":[{\"format_id\":\"1\",\"ext\":\"mp4\","
-                          "\"vcodec\":\"avc1\",\"acodec\":\"mp4a\"}]}"),
-        &info, &error));
-    QVERIFY(error.contains(QStringLiteral("Live"), Qt::CaseInsensitive));
+    QVERIFY2(MediaInfoParser::parse(liveJson, &info, &error), qPrintable(error));
+    QVERIFY(info.isLive);
+    QCOMPARE(info.platform, QStringLiteral("Twitch"));
+    QCOMPARE(info.title, QStringLiteral("Live channel"));
+
+    const QList<MediaFormat> formats = MediaInfoParser::buildFormatChoices(
+        info, liveJson, 0.0);
+    QCOMPARE(formats.size(), 2);
+    QCOMPARE(formats.first().quality, QStringLiteral("Live stream (best available)"));
+    QCOMPARE(formats.first().extension, QStringLiteral("LIVE"));
+    QVERIFY(formats.first().note.contains(QStringLiteral("live"), Qt::CaseInsensitive));
+    const MediaFormat* p1080 = findQuality(formats, QStringLiteral("1080p (Full HD)"));
+    QVERIFY(p1080 != nullptr);
+    QCOMPARE(p1080->selector, QStringLiteral("1080p60"));
+    QVERIFY(!p1080->requiresFfmpeg);
+    QVERIFY(findQuality(formats, QStringLiteral("Best audio quality")) == nullptr);
 }
 
 void TestMetadata::rejectInvalidJson()
@@ -225,6 +245,10 @@ void TestMetadata::friendlyErrors()
     const QString unknown = ErrorUtils::friendlyYtDlpError(
         QStringLiteral("ERROR: something unexpected"));
     QVERIFY(unknown.contains(QStringLiteral("failed"), Qt::CaseInsensitive));
+
+    const QString offline = ErrorUtils::friendlyYtDlpError(
+        QStringLiteral("ERROR: [twitch:stream] channel: The channel is not currently live"));
+    QVERIFY(offline.contains(QStringLiteral("offline"), Qt::CaseInsensitive));
 
     QCOMPARE(ErrorUtils::lastMeaningfulLine(QStringLiteral("line 1\n\nline 2\n")),
              QStringLiteral("line 2"));

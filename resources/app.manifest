@@ -2,11 +2,11 @@
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
     <assemblyIdentity
         type="win32"
-        name="Julien48003.YTDownloader"
-        version="1.0.0.0"
+        name="Julien48003.StreamDownloader"
+        version="2.0.0.0"
         processorArchitecture="amd64"
     />
-    <description>YT Downloader</description>
+    <description>Stream Downloader</description>
     <dependency>
         <dependentAssembly>
             <assemblyIdentity

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(YTDownloader
-    VERSION 1.0.0
+project(StreamDownloader
+    VERSION 2.0.0
     DESCRIPTION "Download manager for authorized content"
     LANGUAGES CXX
 )
@@ -63,7 +63,7 @@ target_include_directories(ytd_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 target_link_libraries(ytd_core PUBLIC Qt6::Core Qt6::Network)
 target_compile_definitions(ytd_core PUBLIC
     YTD_VERSION="${PROJECT_VERSION}"
-    YTD_APP_NAME="YT Downloader"
+    YTD_APP_NAME="Stream Downloader"
 )
 
 # ---------------------------------------------------------------------------
@@ -100,30 +100,30 @@ target_include_directories(ytd_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 # ---------------------------------------------------------------------------
 # Application
 # ---------------------------------------------------------------------------
-add_executable(YTDownloader WIN32
+add_executable(StreamDownloader WIN32
     src/main.cpp
     resources/resources.qrc
 )
-target_link_libraries(YTDownloader PRIVATE ytd_ui)
+target_link_libraries(StreamDownloader PRIVATE ytd_ui)
 
 if(WIN32)
-    target_sources(YTDownloader PRIVATE resources/app.rc)
-    target_link_options(YTDownloader PRIVATE
+    target_sources(StreamDownloader PRIVATE resources/app.rc)
+    target_link_options(StreamDownloader PRIVATE
         "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/resources/app.manifest"
     )
 endif()
 
-set_target_properties(YTDownloader PROPERTIES
-    OUTPUT_NAME "YTDownloader"
+set_target_properties(StreamDownloader PROPERTIES
+    OUTPUT_NAME "StreamDownloader"
     WIN32_EXECUTABLE TRUE
 )
 
 # Copy the runtime helper binaries next to the executable when available.
 if(WIN32)
-    add_custom_command(TARGET YTDownloader POST_BUILD
+    add_custom_command(TARGET StreamDownloader POST_BUILD
         COMMAND ${CMAKE_COMMAND}
             -DTOOLS_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tools
-            -DTOOLS_DESTINATION=$<TARGET_FILE_DIR:YTDownloader>
+            -DTOOLS_DESTINATION=$<TARGET_FILE_DIR:StreamDownloader>
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/CopyRuntimeTools.cmake
         COMMENT "Copying runtime components (yt-dlp, ffmpeg)"
         VERBATIM
@@ -133,7 +133,7 @@ endif()
 if(MSVC)
     target_compile_options(ytd_core PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus /MP)
     target_compile_options(ytd_ui PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus /MP)
-    target_compile_options(YTDownloader PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus /MP)
+    target_compile_options(StreamDownloader PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus /MP)
     target_compile_definitions(ytd_core PUBLIC _CRT_SECURE_NO_WARNINGS)
 endif()
 
@@ -146,7 +146,7 @@ add_subdirectory(tests)
 # ---------------------------------------------------------------------------
 # Installation (used by scripts/deploy.ps1 and the installer)
 # ---------------------------------------------------------------------------
-install(TARGETS YTDownloader RUNTIME DESTINATION .)
+install(TARGETS StreamDownloader RUNTIME DESTINATION .)
 install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
     "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"

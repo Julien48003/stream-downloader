@@ -102,7 +102,7 @@ void HttpDownloadEngine::start()
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          static_cast<int>(QNetworkRequest::NoLessSafeRedirectPolicy));
     request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QStringLiteral("YTDownloader/%1 (Windows 11; +https://github.com/Julien48003/yt-downloader)")
+                      QStringLiteral("StreamDownloader/%1 (Windows 11; +https://github.com/Julien48003/yt-downloader)")
                           .arg(QStringLiteral(YTD_VERSION)));
     request.setRawHeader("Accept", "*/*");
     request.setRawHeader("Accept-Encoding", "identity");

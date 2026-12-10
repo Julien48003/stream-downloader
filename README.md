@@ -1,12 +1,12 @@
-# YT Downloader
+# Stream Downloader
 
-**YT Downloader** is a native Windows download manager written in C++20 with
-Qt 6 Widgets and built with MSVC. Its interface follows the sober style of
-traditional Windows desktop software: neutral grey surfaces, a complete menu
-bar, a toolbar, a task table and a status panel. It is not an Electron app and
-contains no web interface.
+**Stream Downloader 2.0.0** is a native Windows download manager written in
+C++20 with Qt 6 Widgets and built with MSVC. Its interface follows the sober
+style of traditional Windows desktop software: neutral grey surfaces, a
+complete menu bar, a toolbar, a task table and a status panel. It is not an
+Electron app and contains no web interface.
 
-> **Terms of use** - YT Downloader is intended for content you own or are
+> **Terms of use** - Stream Downloader is intended for content you own or are
 > authorized to download. The software does not bypass DRM, age restrictions,
 > access controls or authentication. You must respect copyright and the source
 > site's terms of use.
@@ -22,6 +22,10 @@ contains no web interface.
 - Table with seven columns: **Name, Format, Quality, Size, Progress, Speed,
   Status**.
 - Add a task by URL with real metadata and format detection through `yt-dlp`.
+- Downloads from **YouTube, Twitch, Kick** and other sources supported by
+  yt-dlp, including videos, VODs, clips and live channels.
+- Live recording for public Twitch and Kick channels. Recording continues until
+  the stream ends or the task is canceled; pausing is unavailable for live tasks.
 - Real HTTP(S) fallback engine for direct media links.
 - Quality choices include **4K (2160p)**, **1440p (2K)**, **1080p (Full HD)**,
   720p, 480p and lower resolutions when the source provides them, plus audio
@@ -29,10 +33,11 @@ contains no web interface.
 - Destination folder per task and a default folder in Settings.
 - Multi-task queue with a configurable limit of 1 to 8 simultaneous downloads.
 - Live progress, size and speed without blocking the interface.
-- Pause and resume:
+- Pause and resume for regular transfers:
   - HTTP(S) with `Range` resume when the server supports it;
   - `yt-dlp` using persistent partial files.
-- Cancel with process termination and temporary-file cleanup.
+- Cancel with process termination and temporary-file cleanup. Canceling an
+  active live recording asks for confirmation and deletes the temporary capture.
 - The entire application interface and installer are in **English**.
 - Clear error messages for network, permission, disk-space and ffmpeg failures.
 - Open the destination folder in Explorer or the completed file directly.
@@ -105,10 +110,10 @@ Open a **Developer PowerShell for VS 2022**, then run:
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/msvc2022_64"
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
-C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release build\bin\Release\YTDownloader.exe
+C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release build\bin\Release\StreamDownloader.exe
 ```
 
-The executable is written to `build\bin\Release\YTDownloader.exe`. The runtime
+The executable is written to `build\bin\Release\StreamDownloader.exe`. The runtime
 components in `tools/` are copied next to it automatically by the build.
 
 ## Installation
@@ -118,14 +123,14 @@ components in `tools/` are copied next to it automatically by the build.
 After running the scripts, the installer is available at:
 
 ```
-release\installer\YTDownloader-1.0.0-Setup.exe
+release\installer\StreamDownloader-2.0.0-Setup.exe
 ```
 
 It installs the application for the current user without administrator
 privileges in:
 
 ```
-%LOCALAPPDATA%\Programs\YT Downloader
+%LOCALAPPDATA%\Programs\Stream Downloader
 ```
 
 It creates Start Menu shortcuts, an optional desktop shortcut, an entry in
@@ -137,7 +142,7 @@ settings, history and logs; downloaded files are never deleted.
 `release/` also contains the complete portable application: executable, Qt DLLs,
 plugins, `yt-dlp.exe`, `ffmpeg.exe`, documentation and the MSVC runtime. It does
 not depend on a Qt installation or on the development machine.
-`Launch YT Downloader.cmd` starts it from that folder.
+`Launch Stream Downloader.cmd` starts it from that folder.
 
 ## Project layout
 
@@ -168,14 +173,16 @@ yt-downloader/
 
 | Data | Location |
 |---|---|
-| Settings | `%APPDATA%\Julien48003\YT Downloader\settings.ini` |
-| History | `%APPDATA%\Julien48003\YT Downloader\history.json` |
-| Session | `%APPDATA%\Julien48003\YT Downloader\session.json` |
-| Logs | `%LOCALAPPDATA%\Julien48003\YT Downloader\logs\ytdownloader.log` |
-| Partial files | `%LOCALAPPDATA%\Julien48003\YT Downloader\partials` |
+| Settings | `%APPDATA%\Julien48003\Stream Downloader\settings.ini` |
+| History | `%APPDATA%\Julien48003\Stream Downloader\history.json` |
+| Session | `%APPDATA%\Julien48003\Stream Downloader\session.json` |
+| Logs | `%LOCALAPPDATA%\Julien48003\Stream Downloader\logs\streamdownloader.log` |
+| Partial files | `%LOCALAPPDATA%\Julien48003\Stream Downloader\partials` |
 
 The history keeps the 200 most recent entries. Downloads are written to the
-folder selected by the user (default: `Downloads\YT Downloader`).
+folder selected by the user (default: `Downloads\Stream Downloader`). On first
+start, settings, history and session from a previous `YT Downloader` install are
+copied when the new files do not exist.
 
 ## Tests
 
@@ -184,9 +191,9 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 The tests cover formatting, URL validation, settings, history, task states,
-metadata parsing (including 4K and 1440p choices), manager concurrency and
-session persistence, and the real HTTP engine with a local server and `Range`
-resume. See `docs/TESTS.md`.
+metadata parsing (including live-stream choices and 4K/1440p qualities),
+manager concurrency and session persistence, and the real HTTP engine with a
+local server and `Range` resume. See `docs/TESTS.md`.
 
 ## Dependencies and licenses
 
@@ -194,21 +201,25 @@ resume. See `docs/TESTS.md`.
 - **yt-dlp**: Unlicense.
 - **ffmpeg**: GPL v3 (gyan.dev essentials build).
 - **MSVC runtime**: Microsoft redistributable components.
-- The YT Downloader source itself is proprietary; see `LICENSE`.
+- The Stream Downloader source itself is proprietary; see `LICENSE`.
 
 See `THIRD_PARTY_NOTICES.md` for details and source links.
 
 ## Known limitations
 
-- Playlists and live streams are refused.
+- Playlists are refused. Use a single video, VOD, clip or live channel address.
+- Live recordings start when the task starts and stop when the stream ends or
+  the task is canceled. Pausing is unavailable for live tasks. A fully saved
+  live file is produced when the stream ends; canceling a live task discards its
+  temporary capture.
 - Private, members-only, age-restricted, access-controlled or DRM-protected
   content is not supported; no bypass is attempted.
 - Platforms may change formats or require anti-bot verification. `yt-dlp` may
   then fail and the application displays the reason.
 - Direct HTTP resume depends on server support for `Range`. Otherwise the
   transfer restarts from the beginning.
-- Pausing is unavailable during ffmpeg finalization; cancellation remains
-  possible.
+- Pausing is unavailable during ffmpeg finalization and for live recordings;
+  cancellation remains possible.
 - The simultaneous download limit is intentionally capped at 8.
 - Partial files are reused on resume and removed on cancellation, but are not
   automatically purged after a crash.

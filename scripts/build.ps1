@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Builds YT Downloader in Release, runs the tests and deploys Qt locally.
+    Builds Stream Downloader in Release, runs the tests and deploys Qt locally.
 
 .DESCRIPTION
     Requirements: Visual Studio 2022 (C++ x64 tools), CMake 3.24+, Qt 6.5+
@@ -68,7 +68,7 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw "At least one test failed." }
 }
 
-$exe = Join-Path $buildPath "bin\$Configuration\YTDownloader.exe"
+$exe = Join-Path $buildPath "bin\$Configuration\StreamDownloader.exe"
 if (-not (Test-Path $exe)) {
     throw "The compiled executable was not found: $exe"
 }

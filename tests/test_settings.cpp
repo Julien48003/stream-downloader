@@ -19,8 +19,8 @@ private slots:
 
 void TestSettings::initTestCase()
 {
-    QCoreApplication::setOrganizationName(QStringLiteral("YTDownloaderTests"));
-    QCoreApplication::setApplicationName(QStringLiteral("YTDownloaderTests"));
+    QCoreApplication::setOrganizationName(QStringLiteral("StreamDownloaderTests"));
+    QCoreApplication::setApplicationName(QStringLiteral("StreamDownloaderTests"));
 }
 
 void TestSettings::defaults()
@@ -32,7 +32,7 @@ void TestSettings::defaults()
     const SettingsData data = store.load();
 
     QVERIFY(!data.downloadDirectory.isEmpty());
-    QVERIFY(data.downloadDirectory.contains(QStringLiteral("YT Downloader")));
+    QVERIFY(data.downloadDirectory.contains(QStringLiteral("Stream Downloader")));
     QCOMPARE(data.maxConcurrent, 3);
     QVERIFY(!data.openFolderAfterDownload);
     QVERIFY(data.confirmBeforeRemove);

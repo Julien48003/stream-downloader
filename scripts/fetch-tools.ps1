@@ -48,11 +48,11 @@ $ffprobe = Join-Path $toolsDir "ffprobe.exe"
 if ((Test-Path $ffmpeg) -and (Test-Path $ffprobe) -and -not $Force) {
     Write-Host "Already present: ffmpeg.exe, ffprobe.exe"
 } else {
-    $zip = Join-Path $env:TEMP "ytdownloader-ffmpeg-essentials.zip"
+    $zip = Join-Path $env:TEMP "streamdownloader-ffmpeg-essentials.zip"
     Get-RemoteFile -Url "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" `
         -Destination $zip
 
-    $extract = Join-Path $env:TEMP "ytdownloader-ffmpeg-extract"
+    $extract = Join-Path $env:TEMP "streamdownloader-ffmpeg-extract"
     if (Test-Path $extract) { Remove-Item $extract -Recurse -Force }
     Expand-Archive -Path $zip -DestinationPath $extract -Force
 

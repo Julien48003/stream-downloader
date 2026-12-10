@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-YT Downloader is proprietary software. See `LICENSE` for the terms that apply
+Stream Downloader is proprietary software. See `LICENSE` for the terms that apply
 to the application itself. The following third-party components remain governed
 by their own licenses.
 
@@ -48,6 +48,6 @@ by their own licenses.
 
 ## Downloaded content
 
-YT Downloader does not provide any content. The user is solely responsible for
+Stream Downloader does not provide any content. The user is solely responsible for
 the content they download and must comply with copyright and the terms of use of
 the source website.

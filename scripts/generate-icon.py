@@ -1,4 +1,4 @@
-"""Generates the understated YT Downloader icon (PNG + multi-resolution ICO).
+"""Generates the understated Stream Downloader icon (PNG + multi-resolution ICO).
 
 Usage: python scripts/generate-icon.py
 Dependency: Pillow (pip install pillow)
